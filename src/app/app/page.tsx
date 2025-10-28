@@ -15,7 +15,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useState } from 'react';
-import { generateMedicationReport } from '@/ai/flows/generate-medication-report';
+import { aiHealthAssistantSynergy } from '@/ai/flows/ai-health-assistant-synergy';
 import { Loader2, Sparkles } from 'lucide-react';
 import { ReportDisplay } from './report';
 import { Chatbot } from './chatbot';
@@ -49,11 +49,12 @@ export default function App() {
     setIsLoading(true);
     setReport(null);
     try {
-      const result = await generateMedicationReport({
+      const result = await aiHealthAssistantSynergy({
         ...values,
+        query: 'Please generate a medication interaction report.',
         foodQuery: values.foodQuery || 'None',
       });
-      setReport(result.report);
+      setReport(result.response);
     } catch (error) {
       console.error('Failed to generate report:', error);
       toast({

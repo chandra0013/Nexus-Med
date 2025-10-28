@@ -8,6 +8,7 @@ import {
   XAxis,
   YAxis,
   Tooltip,
+  CartesianGrid
 } from 'recharts';
 
 const ageData = [
@@ -128,6 +129,7 @@ export default function GlobalInsightsPage() {
             <CardContent className="h-[100px]">
               <ResponsiveContainer width="100%" height="100%">
                 <RechartsBarChart data={ageData}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} />
                   <XAxis
                     dataKey="name"
                     stroke="hsl(var(--muted-foreground))"

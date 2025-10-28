@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Send, Loader, User, Bot } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { answerReportQuestionsWithChatbot } from '@/ai/flows/answer-report-questions-with-chatbot';
+import { aiHealthAssistantSynergy } from '@/ai/flows/ai-health-assistant-synergy';
 
 type Message = {
   role: 'user' | 'assistant';
@@ -46,13 +46,13 @@ export function Chatbot({ report }: ChatbotProps) {
     setIsLoading(true);
 
     try {
-      const result = await answerReportQuestionsWithChatbot({
+      const result = await aiHealthAssistantSynergy({
         report: report,
-        question: input,
+        query: input,
       });
       const assistantMessage: Message = {
         role: 'assistant',
-        content: result.answer,
+        content: result.response,
       };
       setMessages((prev) => [...prev, assistantMessage]);
     } catch (error) {
