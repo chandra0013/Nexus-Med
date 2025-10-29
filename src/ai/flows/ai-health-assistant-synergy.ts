@@ -53,7 +53,7 @@ const prompt = ai.definePrompt({
   Food Query: {{{foodQuery}}}
   Health Context: {{{healthContext}}}
 
-  If you are generating a report, you MUST format it in Markdown using the following structure:
+  If you are generating a report, you MUST format it in Markdown using the following structure. Do not include extra blank lines between sections.
 
   ## 🧾 Contextual Medication Interaction Report
   

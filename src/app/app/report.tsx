@@ -15,14 +15,14 @@ function parseReport(reportText: string) {
   return reportText.split('\n').map((line, index) => {
     if (line.startsWith('### ')) {
       return (
-        <h3 key={index} className="mt-6 mb-2 font-headline text-xl font-bold text-primary">
+        <h3 key={index} className="mt-4 mb-2 font-headline text-xl font-bold text-primary">
           {line.substring(4)}
         </h3>
       );
     }
     if (line.startsWith('## ')) {
       return (
-        <h2 key={index} className="mt-8 mb-4 border-b border-border pb-2 font-headline text-2xl font-bold">
+        <h2 key={index} className="mt-6 mb-3 border-b border-border pb-2 font-headline text-2xl font-bold">
           {line.substring(3)}
         </h2>
       );
@@ -32,20 +32,20 @@ function parseReport(reportText: string) {
       const boldText = line.substring(4, boldEnd);
       const restText = line.substring(boldEnd + 2);
       return (
-        <p key={index} className="my-2">
+        <p key={index} className="my-1">
           <strong className="text-accent">{boldText}</strong>
           {restText}
         </p>
       );
     }
     if (line.trim() === '---') {
-        return <Separator key={index} className="my-6" />
+        return <Separator key={index} className="my-4" />
     }
     if (line.trim() === '') {
-      return <br key={index} />;
+      return null;
     }
     return (
-      <p key={index} className="my-2 leading-relaxed text-foreground/80">
+      <p key={index} className="my-1 leading-relaxed text-foreground/80">
         {line}
       </p>
     );
