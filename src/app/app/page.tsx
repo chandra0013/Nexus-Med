@@ -14,12 +14,22 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { aiHealthAssistantSynergy } from '@/ai/flows/ai-health-assistant-synergy';
-import { Loader2, Sparkles } from 'lucide-react';
+import {
+  Loader2,
+  Sparkles,
+  Mic,
+  Square,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
 import { ReportDisplay } from './report';
 import { Chatbot } from './chatbot';
 import { useToast } from '@/hooks/use-toast';
+import { useVoiceAssistant } from '@/hooks/use-voice-assistant';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
 
 const formSchema = z.object({
   medicationList: z
@@ -34,7 +44,19 @@ const formSchema = z.object({
 export default function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [report, setReport] = useState<string | null>(null);
+  const [isAccessibilityMode, setIsAccessibilityMode] = useState(false);
   const { toast } = useToast();
+  const {
+    isListening,
+    isSpeaking,
+    transcript,
+    error: voiceError,
+    startListening,
+    stopListening,
+    speak,
+    stopSpeaking,
+    setTranscript,
+  } = useVoiceAssistant();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -55,18 +77,78 @@ export default function App() {
         foodQuery: values.foodQuery || 'None',
       });
       setReport(result.response);
+      if (isAccessibilityMode) {
+        speak(
+          'Your report has been generated. I will now read the summary. ' +
+            result.response.substring(0, 300)
+        );
+      }
     } catch (error) {
       console.error('Failed to generate report:', error);
+      const errorMsg =
+        'There was a problem generating your report. Please try again.';
       toast({
         variant: 'destructive',
         title: 'Error Generating Report',
-        description:
-          'There was a problem generating your report. Please try again.',
+        description: errorMsg,
       });
+      if (isAccessibilityMode) {
+        speak(errorMsg);
+      }
     } finally {
       setIsLoading(false);
     }
   }
+
+  useEffect(() => {
+    if (transcript) {
+      if (!report) {
+        // Voice commands to fill the form
+        if (transcript.toLowerCase().includes('medication')) {
+          form.setValue('medicationList', transcript.replace(/medication/i, '').trim());
+          speak('Medication list updated. What is the health context?');
+        } else if (transcript.toLowerCase().includes('context')) {
+          form.setValue('healthContext', transcript.replace(/context/i, '').trim());
+          speak('Health context updated. Any specific food to check?');
+        } else if (transcript.toLowerCase().includes('food')) {
+          form.setValue('foodQuery', transcript.replace(/food/i, '').trim());
+          speak('Food query updated. Ready to generate the report.');
+        } else if (transcript.toLowerCase().includes('generate report')) {
+          form.handleSubmit(onSubmit)();
+        } else {
+           speak("Sorry, I didn't understand that command. Please say 'medication' followed by your medications, or 'generate report'.");
+        }
+      }
+      setTranscript('');
+    }
+  }, [transcript, report, form, speak, setTranscript]);
+
+  useEffect(() => {
+    if (voiceError) {
+      toast({
+        variant: 'destructive',
+        title: 'Voice Assistant Error',
+        description: voiceError,
+      });
+      if (isAccessibilityMode) {
+        speak(`An error occurred: ${voiceError}`);
+      }
+    }
+  }, [voiceError, toast, isAccessibilityMode, speak]);
+
+  const toggleListening = () => {
+    if (isListening) {
+      stopListening();
+    } else {
+      startListening();
+    }
+  };
+
+  const toggleSpeaking = () => {
+    if (isSpeaking) {
+      stopSpeaking();
+    }
+  };
 
   return (
     <div className="container mx-auto max-w-4xl px-4 py-16 sm:py-24">
@@ -78,6 +160,17 @@ export default function App() {
           Enter your information below to generate a personalized medication
           safety report.
         </p>
+      </div>
+
+      <div className="mt-8 flex items-center justify-center space-x-2">
+        <Switch
+          id="accessibility-mode"
+          checked={isAccessibilityMode}
+          onCheckedChange={setIsAccessibilityMode}
+        />
+        <Label htmlFor="accessibility-mode" className="text-lg">
+          Accessibility Mode (Voice Control)
+        </Label>
       </div>
 
       <div className="mt-12">
@@ -151,23 +244,39 @@ export default function App() {
                   </FormItem>
                 )}
               />
-              <Button
-                type="submit"
-                disabled={isLoading}
-                className="w-full animate-pulse-glow rounded-full bg-accent px-8 py-7 text-lg font-bold text-accent-foreground shadow-lg shadow-accent/20 transition-all hover:bg-accent/90 hover:shadow-accent/40"
-              >
-                {isLoading ? (
-                  <>
-                    <Loader2 className="mr-2 h-6 w-6 animate-spin" />
-                    Generating Your Report...
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="mr-2 h-6 w-6" />
-                    Analyze Now
-                  </>
+              <div className="flex items-center gap-4">
+                <Button
+                  type="submit"
+                  disabled={isLoading || isSpeaking}
+                  className="w-full flex-1 animate-pulse-glow rounded-full bg-accent px-8 py-7 text-lg font-bold text-accent-foreground shadow-lg shadow-accent/20 transition-all hover:bg-accent/90 hover:shadow-accent/40"
+                >
+                  {isLoading ? (
+                    <>
+                      <Loader2 className="mr-2 h-6 w-6 animate-spin" />
+                      Generating Your Report...
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="mr-2 h-6 w-6" />
+                      Analyze Now
+                    </>
+                  )}
+                </Button>
+                {isAccessibilityMode && (
+                   <Button
+                    type="button"
+                    onClick={toggleListening}
+                    disabled={isLoading || isSpeaking}
+                    size="icon"
+                    className={`h-14 w-14 rounded-full transition-colors ${
+                      isListening ? 'bg-red-500 hover:bg-red-600' : 'bg-primary hover:bg-primary/90'
+                    }`}
+                  >
+                    {isListening ? <Square className="h-6 w-6" /> : <Mic className="h-6 w-6" />}
+                    <span className="sr-only">{isListening ? 'Stop Listening' : 'Start Listening'}</span>
+                  </Button>
                 )}
-              </Button>
+              </div>
             </form>
           </Form>
         )}
@@ -181,7 +290,7 @@ export default function App() {
                 form.reset();
               }}
             />
-            <Chatbot report={report} />
+            <Chatbot report={report} isAccessibilityMode={isAccessibilityMode} />
           </div>
         )}
       </div>
