@@ -1,3 +1,4 @@
+
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { BrainCircuit, ClipboardList, Database, Sparkles, UserCheck } from 'lucide-react';

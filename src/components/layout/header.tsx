@@ -1,3 +1,4 @@
+
 'use client';
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
@@ -32,6 +33,11 @@ const noveltyNavLinks = [
     { name: 'Lifestyle Conflict Detector', href: '/lifestyle-conflict-detector' },
     { name: 'Contextual Image Analyzer', href: '/contextual-image-analyzer' },
     { name: 'Behavioral Health Habit Tracker', href: '/behavioral-health-habit-tracker' },
+    { name: 'Global Insights', href: '/global-insights'},
+    { name: 'User Scenarios', href: '/user-scenarios' },
+    { name: 'Knowledge Base', href: '/knowledge-base' },
+    { name: 'Meet Synergy', href: '/meet-synergy' },
+    { name: 'Digital Card', href: '/digital-card' },
 ];
 
 export function Header() {
