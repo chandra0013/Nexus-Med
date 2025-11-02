@@ -13,6 +13,7 @@ const navLinks = [
   { name: 'Pricing', href: '/pricing' },
   { name: 'For Professionals', href: '/solutions' },
   { name: 'Developer Hub', href: '/developer-hub' },
+  { name: 'Cost Tracker', href: '/cost-tracker' },
 ];
 
 export function Header() {
