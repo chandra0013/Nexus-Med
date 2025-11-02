@@ -3,17 +3,28 @@ import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { Logo } from '@/components/icons';
 import { Button } from '@/components/ui/button';
-import { Menu, X } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Menu, X, ChevronDown } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 
-const navLinks = [
+const mainNavLinks = [
   { name: 'Checker', href: '/app' },
   { name: 'How It Works', href: '/synthesis-engine' },
   { name: 'Pricing', href: '/pricing' },
   { name: 'For Professionals', href: '/solutions' },
   { name: 'Developer Hub', href: '/developer-hub' },
   { name: 'Cost Tracker', href: '/cost-tracker' },
+];
+
+const noveltyNavLinks = [
+    { name: 'Second Opinion', href: '/second-opinion' },
+    { name: 'Pregnancy Navigator', href: '/pregnancy-navigator' },
 ];
 
 export function Header() {
@@ -44,7 +55,7 @@ export function Header() {
         </Link>
 
         <nav className="hidden items-center gap-6 md:flex">
-          {navLinks.map((link) => (
+          {mainNavLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
@@ -56,6 +67,18 @@ export function Header() {
               {link.name}
             </Link>
           ))}
+           <DropdownMenu>
+            <DropdownMenuTrigger className="flex items-center gap-1 text-sm font-medium text-foreground/70 transition-colors hover:text-primary focus:outline-none">
+              Novelty <ChevronDown className="h-4 w-4" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              {noveltyNavLinks.map((link) => (
+                <DropdownMenuItem key={link.href} asChild>
+                  <Link href={link.href}>{link.name}</Link>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </nav>
 
         <div className="flex items-center gap-4">
@@ -81,7 +104,7 @@ export function Header() {
       {isOpen && (
         <div className="fixed inset-0 top-16 z-40 bg-background/95 backdrop-blur-sm md:hidden">
           <div className="container mx-auto flex h-full flex-col items-center justify-center gap-8 px-4">
-            {navLinks.map((link) => (
+            {[...mainNavLinks, ...noveltyNavLinks].map((link) => (
               <Link
                 key={link.href}
                 href={link.href}

@@ -5,3 +5,5 @@ config();
 import './flows/ai-health-assistant-synergy';
 import './flows/text-to-speech';
 import './flows/medication-affordability-finder';
+import './flows/second-opinion-search';
+import './flows/pregnancy-navigator';
