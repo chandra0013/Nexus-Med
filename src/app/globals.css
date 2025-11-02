@@ -23,7 +23,6 @@
     --border: 0 0% 20%;
     --input: 0 0% 20%;
     --ring: 171 62% 58%;
-    --radius: 0.75rem;
     --chart-1: hsl(var(--primary));
     --chart-2: hsl(var(--accent));
     --chart-3: 197 37% 24%;
@@ -139,4 +138,8 @@
 /* Hide the original caption provided by Instagram's embed */
 .instagram-media > div > p {
   display: none !important;
+}
+
+.reel-watch-container > div {
+    min-height: 100vh;
 }
