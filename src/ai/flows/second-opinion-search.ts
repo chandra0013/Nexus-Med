@@ -60,4 +60,10 @@ const secondOpinionSearchFlow = ai.defineFlow(
   {
     name: 'secondOpinionSearchFlow',
     inputSchema: SecondOpinionSearchInputSchema,
-    outputSchema: SecondOpi...
+    outputSchema: SecondOpinionSearchOutputSchema,
+  },
+  async (input) => {
+    const { output } = await prompt(input);
+    return output!;
+  }
+);
