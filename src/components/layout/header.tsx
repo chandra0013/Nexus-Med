@@ -30,6 +30,8 @@ const noveltyNavLinks = [
     { name: 'Mental Health Analyzer', href: '/mental-health-analyzer' },
     { name: 'Polypharmacy Assistant', href: '/polypharmacy-assistant' },
     { name: 'Lifestyle Conflict Detector', href: '/lifestyle-conflict-detector' },
+    { name: 'Contextual Image Analyzer', href: '/contextual-image-analyzer' },
+    { name: 'Behavioral Health Habit Tracker', href: '/behavioral-health-habit-tracker' },
 ];
 
 export function Header() {

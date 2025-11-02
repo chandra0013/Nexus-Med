@@ -12,4 +12,5 @@ import './flows/smart-insurance-claims-pre-analyzer';
 import './flows/mental-health-analyzer';
 import './flows/polypharmacy-assistant';
 import './flows/lifestyle-conflict-detector';
-
+import './flows/contextual-image-analyzer';
+import './flows/behavioral-health-habit-tracker';
