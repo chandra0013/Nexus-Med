@@ -1,4 +1,3 @@
-
 'use client';
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
@@ -21,6 +20,7 @@ const mainNavLinks = [
   { name: 'For Professionals', href: '/solutions' },
   { name: 'Developer Hub', href: '/developer-hub' },
   { name: 'Cost Tracker', href: '/cost-tracker' },
+  { name: 'Nexus', href: '/nexus'},
 ];
 
 const noveltyNavLinks = [
