@@ -7,3 +7,5 @@ import './flows/text-to-speech';
 import './flows/medication-affordability-finder';
 import './flows/second-opinion-search';
 import './flows/pregnancy-navigator';
+import './flows/travel-health-kit-builder';
+import './flows/smart-insurance-claims-pre-analyzer';

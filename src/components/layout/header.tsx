@@ -25,6 +25,8 @@ const mainNavLinks = [
 const noveltyNavLinks = [
     { name: 'Second Opinion', href: '/second-opinion' },
     { name: 'Pregnancy Navigator', href: '/pregnancy-navigator' },
+    { name: 'Travel Health Kit Builder', href: '/travel-health-kit-builder' },
+    { name: 'Smart Claims Analyzer', href: '/smart-insurance-claims-pre-analyzer' },
 ];
 
 export function Header() {
