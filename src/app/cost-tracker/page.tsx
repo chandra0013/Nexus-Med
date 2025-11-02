@@ -12,6 +12,7 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { useState } from 'react';
 import {
   Loader2,
@@ -34,7 +35,7 @@ import { useToast } from '@/hooks/use-toast';
 const formSchema = z.object({
   medication: z
     .string()
-    .min(3, 'Please enter a medication name.'),
+    .min(3, 'Please enter at least one medication.'),
   dosage: z.string().optional(),
 });
 
@@ -49,10 +50,16 @@ type SavingsResult = {
   coupon?: string;
 };
 
+type MedicationSavings = {
+  medicationName: string;
+  results: SavingsResult[];
+}
+
 export default function CostTrackerPage() {
   const [isLoading, setIsLoading] = useState(false);
-  const [results, setResults] = useState<SavingsResult[] | null>(null);
+  const [results, setResults] = useState<MedicationSavings[] | null>(null);
   const { toast } = useToast();
+  const [submittedMedication, setSubmittedMedication] = useState('');
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -65,9 +72,11 @@ export default function CostTrackerPage() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     setResults(null);
+    setSubmittedMedication(values.medication);
     try {
       const result = await medicationAffordabilityFinder(values);
-      setResults(result.results);
+      // The output is now expected to be an array of MedicationSavings
+      setResults(result.medicationSavings);
     } catch (error) {
       console.error('Failed to find savings:', error);
       toast({
@@ -88,7 +97,7 @@ export default function CostTrackerPage() {
           Medication Cost Tracker & Savings Finder
         </h1>
         <p className="mt-4 text-lg text-foreground/70">
-          Find the lowest-cost options for your prescriptions without
+          Find the lowest-cost options for your prescriptions in India without
           compromising on quality.
         </p>
       </div>
@@ -97,7 +106,7 @@ export default function CostTrackerPage() {
         <CardHeader>
           <CardTitle>Find Your Best Price</CardTitle>
           <CardDescription>
-            Enter a medication to compare prices from local pharmacies, online
+            Enter one or more medications to compare prices from local pharmacies, online
             providers, and check for generic alternatives.
           </CardDescription>
         </CardHeader>
@@ -112,32 +121,19 @@ export default function CostTrackerPage() {
                   control={form.control}
                   name="medication"
                   render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-lg">Medication</FormLabel>
+                    <FormItem className="md:col-span-2">
+                      <FormLabel className="text-lg">Medications</FormLabel>
                       <FormControl>
-                        <Input
-                          placeholder="e.g., Lipitor"
-                          className="bg-card/50 text-base"
+                        <Textarea
+                          placeholder="e.g., Lipitor, Metformin 500mg, Atorvastatin..."
+                          className="min-h-[120px] bg-card/50 text-base"
                           {...field}
                         />
                       </FormControl>
+                       <FormDescription>
+                        Enter each medication, separated by a comma or on a new line.
+                      </FormDescription>
                       <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="dosage"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-lg">Dosage (Optional)</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="e.g., 20mg"
-                          className="bg-card/50 text-base"
-                          {...field}
-                        />
-                      </FormControl>
                     </FormItem>
                   )}
                 />
@@ -165,52 +161,61 @@ export default function CostTrackerPage() {
         </CardContent>
       </Card>
 
-      {results && (
-        <div className="mt-12 space-y-6">
+      {results && results.length > 0 && (
+        <div className="mt-12 space-y-8">
           <h2 className="text-center font-headline text-3xl font-bold">
-            Results for "{form.getValues('medication')}"
+            Results for your query
           </h2>
-          {results.map((result, index) => (
-            <Card key={index} className="border-border bg-card shadow-lg">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Store className="text-primary" /> {result.pharmacy}
-                </CardTitle>
-                {result.distance && (
-                  <CardDescription>{result.distance}</CardDescription>
-                )}
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex items-center justify-between rounded-lg bg-background/50 p-4">
-                  <div className="flex items-center gap-3">
-                    <Wallet className="text-accent" />
-                    <span className="font-semibold">Brand Price:</span>
-                  </div>
-                  <span className="text-lg font-bold">{result.price}</span>
-                </div>
-                {result.genericAlternative && (
-                  <div className="flex items-center justify-between rounded-lg border border-primary/50 bg-primary/10 p-4">
-                    <div className="flex items-center gap-3">
-                      <Pill className="text-primary" />
-                      <span className="font-semibold">
-                        Generic ({result.genericAlternative.name}):
-                      </span>
-                    </div>
-                    <span className="text-lg font-bold text-primary">
-                      {result.genericAlternative.price}
-                    </span>
-                  </div>
-                )}
-                {result.coupon && (
-                  <div className="flex items-center justify-center rounded-lg border border-accent/50 bg-accent/10 p-3 text-center">
-                    <div className="flex items-center gap-2 text-accent">
-                      <BadgePercent />
-                      <span className="font-semibold">{result.coupon}</span>
-                    </div>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+          {results.map((medicationResult, medIndex) => (
+            <div key={medIndex}>
+              <h3 className="mb-4 font-headline text-2xl font-bold text-primary">
+                {medicationResult.medicationName}
+              </h3>
+              <div className="space-y-6">
+                {medicationResult.results.map((result, index) => (
+                  <Card key={index} className="border-border bg-card shadow-lg">
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <Store className="text-primary" /> {result.pharmacy}
+                      </CardTitle>
+                      {result.distance && (
+                        <CardDescription>{result.distance}</CardDescription>
+                      )}
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <div className="flex items-center justify-between rounded-lg bg-background/50 p-4">
+                        <div className="flex items-center gap-3">
+                          <Wallet className="text-accent" />
+                          <span className="font-semibold">Brand Price:</span>
+                        </div>
+                        <span className="text-lg font-bold">{result.price}</span>
+                      </div>
+                      {result.genericAlternative && (
+                        <div className="flex items-center justify-between rounded-lg border border-primary/50 bg-primary/10 p-4">
+                          <div className="flex items-center gap-3">
+                            <Pill className="text-primary" />
+                            <span className="font-semibold">
+                              Generic ({result.genericAlternative.name}):
+                            </span>
+                          </div>
+                          <span className="text-lg font-bold text-primary">
+                            {result.genericAlternative.price}
+                          </span>
+                        </div>
+                      )}
+                      {result.coupon && (
+                        <div className="flex items-center justify-center rounded-lg border border-accent/50 bg-accent/10 p-3 text-center">
+                          <div className="flex items-center gap-2 text-accent">
+                            <BadgePercent />
+                            <span className="font-semibold">{result.coupon}</span>
+                          </div>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </div>
           ))}
         </div>
       )}

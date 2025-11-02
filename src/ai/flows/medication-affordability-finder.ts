@@ -11,26 +11,31 @@ import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
 const MedicationAffordabilityFinderInputSchema = z.object({
-  medication: z.string().describe('The name of the medication.'),
-  dosage: z.string().optional().describe('The dosage of the medication.'),
+  medication: z.string().describe('A comma-separated list of medications.'),
+  dosage: z.string().optional().describe('The dosage of the medication (if uniform for all).'),
 });
 export type MedicationAffordabilityFinderInput = z.infer<
   typeof MedicationAffordabilityFinderInputSchema
 >;
 
 const MedicationAffordabilityFinderOutputSchema = z.object({
-  results: z.array(
+  medicationSavings: z.array(
     z.object({
-      pharmacy: z.string().describe('The name of the pharmacy or provider (e.g., 1mg, Netmeds, Apollo Pharmacy).'),
-      distance: z.string().optional().describe('The distance if it is a local pharmacy.'),
-      price: z.string().describe('The price for the brand name medication in INR.'),
-      genericAlternative: z.object({
-        name: z.string(),
-        price: z.string(),
-      }).optional().describe('Information about a cheaper, generic alternative available in India.'),
-      coupon: z.string().optional().describe('Any available coupon or discount from Indian providers.'),
+      medicationName: z.string().describe('The name of the medication.'),
+      results: z.array(
+        z.object({
+          pharmacy: z.string().describe('The name of the pharmacy or provider (e.g., 1mg, Netmeds, Apollo Pharmacy).'),
+          distance: z.string().optional().describe('The distance if it is a local pharmacy.'),
+          price: z.string().describe('The price for the brand name medication in INR.'),
+          genericAlternative: z.object({
+            name: z.string(),
+            price: z.string(),
+          }).optional().describe('Information about a cheaper, generic alternative available in India.'),
+          coupon: z.string().optional().describe('Any available coupon or discount from Indian providers.'),
+        })
+      ).describe('A list of savings opportunities for this specific medication in India.'),
     })
-  ).describe('A list of savings opportunities for the medication in India.'),
+  )
 });
 export type MedicationAffordabilityFinderOutput = z.infer<
   typeof MedicationAffordabilityFinderOutputSchema
@@ -47,9 +52,10 @@ const prompt = ai.definePrompt({
   input: { schema: MedicationAffordabilityFinderInputSchema },
   output: { schema: MedicationAffordabilityFinderOutputSchema },
   prompt: `You are an AI assistant that finds the most affordable options for medications within the Indian context.
-  For the medication "{{medication}}" (dosage: {{dosage}}), search for prices across Indian pharmacies (like Apollo Pharmacy), online pharmacies (like 1mg, Netmeds, PharmEasy), and find generic alternatives from Indian manufacturers.
-  Also, find any relevant coupons or patient assistance programs, including Indian government schemes like Pradhan Mantri Bhartiya Janaushadhi Pariyojana (PMBJP).
-  Return a structured list of the best options with prices in Indian Rupees (INR).`,
+  For each medication in the list "{{medication}}", search for prices across Indian pharmacies (like Apollo Pharmacy), online pharmacies (like 1mg, Netmeds, PharmEasy), and find generic alternatives from Indian manufacturers.
+  If a dosage is provided ({{dosage}}), apply it to all medications. Otherwise, assume a standard dosage.
+  For each medication, also find any relevant coupons or patient assistance programs, including Indian government schemes like Pradhan Mantri Bhartiya Janaushadhi Pariyojana (PMBJP).
+  Return a structured list of the best options with prices in Indian Rupees (INR), grouped by each medication name.`,
 });
 
 const medicationAffordabilityFinderFlow = ai.defineFlow(
