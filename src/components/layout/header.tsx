@@ -27,6 +27,9 @@ const noveltyNavLinks = [
     { name: 'Pregnancy Navigator', href: '/pregnancy-navigator' },
     { name: 'Travel Health Kit Builder', href: '/travel-health-kit-builder' },
     { name: 'Smart Claims Analyzer', href: '/smart-insurance-claims-pre-analyzer' },
+    { name: 'Mental Health Analyzer', href: '/mental-health-analyzer' },
+    { name: 'Polypharmacy Assistant', href: '/polypharmacy-assistant' },
+    { name: 'Lifestyle Conflict Detector', href: '/lifestyle-conflict-detector' },
 ];
 
 export function Header() {
