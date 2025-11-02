@@ -20,7 +20,11 @@ const mainNavLinks = [
   { name: 'For Professionals', href: '/solutions' },
   { name: 'Developer Hub', href: '/developer-hub' },
   { name: 'Cost Tracker', href: '/cost-tracker' },
-  { name: 'Nexus', href: '/nexus'},
+];
+
+const nexusNavLinks = [
+    { name: 'Nexus Reels', href: '/nexus'},
+    { name: 'Nexus Pro', href: '/nexus-pro'},
 ];
 
 const noveltyNavLinks = [
@@ -82,6 +86,18 @@ export function Header() {
           ))}
            <DropdownMenu>
             <DropdownMenuTrigger className="flex items-center gap-1 text-sm font-medium text-foreground/70 transition-colors hover:text-primary focus:outline-none">
+              Nexus <ChevronDown className="h-4 w-4" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              {nexusNavLinks.map((link) => (
+                <DropdownMenuItem key={link.href} asChild>
+                  <Link href={link.href}>{link.name}</Link>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+           <DropdownMenu>
+            <DropdownMenuTrigger className="flex items-center gap-1 text-sm font-medium text-foreground/70 transition-colors hover:text-primary focus:outline-none">
               Novelty <ChevronDown className="h-4 w-4" />
             </DropdownMenuTrigger>
             <DropdownMenuContent>
@@ -117,7 +133,7 @@ export function Header() {
       {isOpen && (
         <div className="fixed inset-0 top-16 z-40 bg-background/95 backdrop-blur-sm md:hidden">
           <div className="container mx-auto flex h-full flex-col items-center justify-center gap-8 px-4">
-            {[...mainNavLinks, ...noveltyNavLinks].map((link) => (
+            {[...mainNavLinks, ...nexusNavLinks, ...noveltyNavLinks].map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
