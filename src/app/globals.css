@@ -93,3 +93,50 @@
     background-image: linear-gradient(hsl(var(--foreground) / 0.1) 1px, transparent 1px), linear-gradient(to right, hsl(var(--foreground) / 0.1) 1px, transparent 1px);
     background-size: 3rem 3rem;
 }
+
+/* Custom styles for Instagram reel embeds */
+.reel-container {
+  position: relative;
+}
+
+.caption-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(to top, hsl(var(--card)), transparent);
+  padding: 4rem 1rem 1rem;
+  color: hsl(var(--card-foreground));
+  pointer-events: none; /* Allows clicks to pass through to the reel */
+}
+
+.caption-text {
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  display: -webkit-box;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: hsl(var(--card-foreground) / 0.8);
+}
+
+.read-more-btn {
+  pointer-events: auto; /* Make the button clickable */
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: hsl(var(--primary));
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+  margin-top: 0.5rem;
+}
+.read-more-btn:hover {
+  text-decoration: underline;
+}
+
+/* Hide the original caption provided by Instagram's embed */
+.instagram-media > div > p {
+  display: none !important;
+}
