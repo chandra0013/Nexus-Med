@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -17,7 +16,6 @@ import { useState } from 'react';
 import {
   Loader2,
   Search,
-  Sparkles,
   Pill,
   Store,
   Wallet,
@@ -69,29 +67,7 @@ export default function CostTrackerPage() {
     setResults(null);
     try {
       const result = await medicationAffordabilityFinder(values);
-      // Assuming the flow returns a structured response.
-      // The current flow is a placeholder, so we'll mock the data structure.
-      const mockResults: SavingsResult[] = [
-        {
-          pharmacy: 'CVS Pharmacy',
-          distance: '1.2 miles away',
-          price: '$145/month',
-          genericAlternative: { name: 'Atorvastatin', price: '$12/month' },
-          coupon: 'Save 20% with code SAVE20',
-        },
-        {
-          pharmacy: 'Walgreens',
-          distance: '2.5 miles away',
-          price: '$150/month',
-          genericAlternative: { name: 'Atorvastatin', price: '$15/month' },
-        },
-        {
-          pharmacy: 'GoodRx Online',
-          price: '$130/month (with Gold)',
-          genericAlternative: { name: 'Atorvastatin', price: '$10/month' },
-        },
-      ];
-      setResults(mockResults);
+      setResults(result.results);
     } catch (error) {
       console.error('Failed to find savings:', error);
       toast({
@@ -235,7 +211,7 @@ export default function CostTrackerPage() {
                 )}
               </CardContent>
             </Card>
-          )}
+          ))}
         </div>
       )}
     </div>
